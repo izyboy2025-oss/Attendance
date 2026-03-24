@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="favicon.jpeg" type="image/x-icon">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - ClassRoll</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, rgb(0, 0, 0, 0.04), rgb(0, 0, 0, 0.1)), url(background.jpeg);
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-attachment: fixed;
+
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-box {
+      background: transparent;
+      backdrop-filter: blur(20px);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      margin-left: 5%;
+      margin-right: 5%
+    }
+    
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    button:hover { background: #5a6fd8; }
+    .error { color: red; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <h2>🔐 Login to Access ClassRoll</h2>
+    <p>Please enter your credentials</p>
+    
+    <input type="text" id="username" placeholder="Username" required>
+    <input type="password" id="password" placeholder="Password" required>
+    
+    <button onclick="login()">Login</button>
+    
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      
+      // Change these to whatever you want
+      const correctUser = "admin";
+      const correctPass = "password123";
+
+      const correctUser1_0 = "isaiah";
+      const correctPass1_0 = "@@@";
+      
+      if (username === correctUser && password === correctPass ||
+        username === correctUser1_0 && password === correctPass1_0
+       ) {
+        localStorage.setItem("loggedIn", "true");
+        window.location.href = "attendance.html"; // or your main page
+      } else {
+        document.getElementById("error").innerHTML = "❌ Wrong username or password";
+      }
+    }
+    
+    // Allow pressing Enter key
+    document.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") login();
+    });
+  </script>
+
+</body>
+</html>

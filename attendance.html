@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="favicon2.jpg" type="image/x-icon">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ClassRoll — Attendance System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<script>
+  // Check if user is logged in
+  if (localStorage.getItem("loggedIn") !== "true") {
+    window.location.href = "login.html";
+  }
+</script>
+<body>
+
+<header>
+  <div class="header-icon">📋</div>
+  <h1>ClassRoll</h1>
+  <p>Lecture Attendance System — Class Rep's Portal</p>
+</header>
+
+<div class="container">
+
+  <!-- SESSION INFO -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#eef2ff">📚</div>
+      <h2>Session Information</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="field">
+          <label>Course Title</label>
+          <input type="text" id="course-title" placeholder="e.g. Introduction to Programming"/>
+        </div>
+        <div class="field">
+          <label>Course Code</label>
+          <input type="text" id="course-code" placeholder="e.g. BAI 103"/>
+        </div>
+      </div>
+      <div class="form-row triple">
+        <div class="field">
+          <label>Lecture / Topic</label>
+          <input type="text" id="lecture-name" placeholder="e.g. Lecture 5 — Networking"/>
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="lecture-date"/>
+        </div>
+        <div class="field">
+          <label>Time</label>
+          <input type="time" id="lecture-time"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Venue / Room</label>
+          <input type="text" id="venue" placeholder="e.g. Engineering Block, S2"/>
+        </div>
+        <div class="field">
+          <label>Lecturer / Instructor</label>
+          <input type="text" id="lecturer" placeholder="e.g. Prof. Mensah"/>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>Class Prefect Name</label>
+          <input type="text" id="prefect-name" placeholder="Your full name"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENTS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#dcfce7">👥</div>
+      <h2>Student Attendance</h2>
+    </div>
+    <div class="card-body">
+      <div class="summary-bar" id="summary-bar">
+        <span class="summary-pill sp-total">Total: 0</span>
+        <span class="summary-pill sp-present">Present: 0</span>
+        <span class="summary-pill sp-absent">Absent: 0</span>
+        <span class="summary-pill sp-excused">Excused: 0</span>
+      </div>
+      <div class="students-toolbar">
+        <input type="text" id="quick-add-name" placeholder="Student full name…" onkeydown="if(event.key==='Enter')quickAdd()"/>
+        <input type="text" id="quick-add-index" placeholder="Index number…" style="max-width:150px" onkeydown="if(event.key==='Enter')quickAdd()"/>
+        <button class="btn btn-primary" onclick="quickAdd()">＋ Add</button>
+        <button class="btn btn-ghost" onclick="addBlankRow()">Add Blank Row</button>
+        <button class="btn btn-ghost" onclick="markAll('Present')">✓ All Present</button>
+      </div>
+
+      <div class="student-list" id="student-list"></div>
+
+      <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="addBlankRow()">＋ Add Row</button>
+        <button class="btn btn-ghost btn-sm" onclick="importCSV()">📂 Import CSV</button>
+        <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="handleCSV(event)"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- REMARKS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#fef3c7">📝</div>
+      <h2>Remarks & Notes</h2>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Additional Remarks (optional)</label>
+        <textarea id="remarks" placeholder="Any notes about the lecture, late arrivals, special circumstances…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="card">
+    <div class="submit-section">
+      <button id="submit-btn" onclick="previewAndSend()">
+        <span>✈️</span> Preview &amp; Send to Telegram
+      </button><br>
+
+          <button type="button" class="ctrl-btn" onclick="downloadPDF()">
+            <span>📥</span> Download PDF
+          </button>
+      <p>Attendance will be sent to the class Telegram group via bot</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="preview-overlay" onclick="closePreviewOutside(event)">
+  <div class="preview-modal">
+    <div class="preview-header">
+      <h3>📋 Preview Message</h3>
+      <button class="preview-close" onclick="closePreview()">✕</button>
+    </div>
+    <div class="preview-body">
+      <pre id="preview-text"></pre>
+    </div>
+    <div class="preview-footer">
+      <button class="btn btn-ghost" onclick="closePreview()">Cancel</button>
+      <button class="btn btn-primary btn-lg" id="confirm-send-btn" onclick="sendToTelegram()">
+        ✈️ Confirm &amp; Send
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+
+<script src="index.js"></script>
+</body>
+</html>
